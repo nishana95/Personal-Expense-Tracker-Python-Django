@@ -1,0 +1,222 @@
+{% extends 'index.html' %}
+
+{% block title %}Add Expense - Expense Tracker{% endblock %}
+
+{% block content %}
+<style>
+body {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.main-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.expense-form-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    max-width: 600px;
+    width: 100%;
+    backdrop-filter: blur(10px);
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.form-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--dark-color);
+    margin-bottom: 10px;
+}
+
+.form-subtitle {
+    font-size: 16px;
+    color: #7f8c8d;
+    margin-bottom: 0;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-control-custom {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.form-control-custom:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+    outline: none;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(255, 107, 53, 0.4);
+}
+
+.btn-cancel {
+    background: #ecf0f1;
+    color: var(--dark-color);
+    border: none;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-cancel:hover {
+    background: #d5dbdd;
+    transform: translateY(-2px);
+}
+
+.button-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.button-group .btn-cancel {
+    flex: 1;
+}
+
+.button-group .btn-submit {
+    flex: 2;
+}
+
+@media (max-width: 768px) {
+    .expense-form-card {
+        padding: 30px 20px;
+    }
+    
+    .form-title {
+        font-size: 28px;
+    }
+    
+    .button-group {
+        flex-direction: column;
+    }
+    
+    .button-group .btn-cancel,
+    .button-group .btn-submit {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="main-container">
+    <div class="expense-form-card">
+        <div class="form-header">
+            <h1 class="form-title">
+                <i class="fas fa-plus-circle" style="color: var(--primary-color); margin-right: 10px;"></i>
+                Add New Expense
+            </h1>
+            <p class="form-subtitle">Track your spending by adding a new expense</p>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="category" class="form-label">
+                    <i class="fas fa-tag" style="margin-right: 5px;"></i>
+                    Category
+                </label>
+                <select class="form-control-custom" id="category" name="category" required>
+                    <option value="">Select a category</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.category_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="amount" class="form-label">
+                    <i class="fas fa-dollar-sign" style="margin-right: 5px;"></i>
+                    Amount
+                </label>
+                <input type="number" step="0.01" class="form-control-custom" id="amount" name="amount" 
+                       placeholder="0.00" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="date" class="form-label">
+                    <i class="fas fa-calendar" style="margin-right: 5px;"></i>
+                    Date
+                </label>
+                <input type="date" class="form-control-custom" id="date" name="date" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="description" class="form-label">
+                    <i class="fas fa-align-left" style="margin-right: 5px;"></i>
+                    Description
+                </label>
+                <textarea class="form-control-custom" id="description" name="description" rows="4" 
+                          placeholder="Enter expense description..." required></textarea>
+            </div>
+            
+            <div class="button-group">
+                <a href="{% url 'profile' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <a href="{% url 'expense_list' %}"><button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i> Add Expense
+                </button>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
